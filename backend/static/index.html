@@ -9,11 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#ff6b35" />
+  <meta name="theme-color" content="#1e3a5c" />
   <link rel="icon" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
 </head>
-<body>
+<body class="has-tab-bar">
   <main class="wrap">
     <div class="top-bar">
       <span id="whoami" class="hint"></span>
@@ -87,12 +87,15 @@
     <section id="results"></section>
 
     <footer class="foot">
-      <a href="/mypage">내 통계 보기 →</a>
-      <br />
-      <a href="/collect">이동시간 데이터 수집하러 가기 →</a>
-      <span id="adminLinkWrap" class="hidden"><br /><a href="/admin">관리자 페이지 →</a></span>
+      <span id="adminLinkWrap" class="hidden"><a href="/admin">관리자 페이지 →</a></span>
     </footer>
   </main>
+
+  <nav class="tab-bar">
+    <a href="/" class="active"><span class="tab-icon">🍱</span>추천</a>
+    <a href="/mypage"><span class="tab-icon">📊</span>마이</a>
+    <a href="/collect"><span class="tab-icon">🚶</span>수집</a>
+  </nav>
 
   <div id="mapModal" class="map-modal hidden">
     <div class="map-modal-inner">
@@ -100,6 +103,7 @@
         <span id="mapModalTitle" class="map-modal-title"></span>
         <button type="button" id="mapModalClose" class="text-btn">닫기 ✕</button>
       </div>
+      <div class="map-legend"><span><i class="ok-dot"></i>여유</span><span><i class="warn-dot"></i>보통</span><span><i class="bad-dot"></i>혼잡</span></div>
       <div id="mapContainer" class="map-container"></div>
       <p id="mapModalSummary" class="hint map-modal-summary"></p>
     </div>

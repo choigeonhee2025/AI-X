@@ -134,6 +134,7 @@ async function loadReports() {
   const res = await fetch(`/api/admin/reports?status=${currentStatus}`);
   const data = await res.json();
   reportListEl.innerHTML = "";
+  document.getElementById("reportsCountChip").textContent = data.reports.length;
   if (data.reports.length === 0) {
     reportListEl.innerHTML = '<div class="empty-state">신고가 없어요.</div>';
     return;
@@ -215,7 +216,7 @@ function renderRestaurantRow(r, { onDelete }) {
   div.innerHTML = `
     <div class="top-row">
       <div><span class="name">${CATEGORY_EMOJI[r.category] || "🍴"} ${r.name}</span><span class="cat">${r.category}</span></div>
-      <button type="button" class="text-btn" style="color:#b23a3a;">삭제</button>
+      <button type="button" class="text-btn" style="color:var(--bad-fg);">삭제</button>
     </div>
     <div class="meta">${r.address || "주소 없음"} · ${isDummy ? "더미 데이터" : r.source}</div>
   `;
@@ -231,6 +232,7 @@ async function loadManualRestaurants() {
   const data = await res.json();
   const dummyCount = data.restaurants.filter((r) => r.source === "dummy_sample").length;
   dummyNoticeEl.textContent = dummyCount > 0 ? `더미 데이터 ${dummyCount}개 남음` : "더미 데이터 없음";
+  document.getElementById("manualCountChip").textContent = data.restaurants.length;
 
   manualListEl.innerHTML = "";
   if (data.restaurants.length === 0) {

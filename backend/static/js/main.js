@@ -139,9 +139,16 @@ locateBtn.addEventListener("click", () => {
   );
 });
 
-function renderCard(r, feasible) {
+function congestionTier(pct) {
+  if (pct == null) return null;
+  if (pct <= 33) return { cls: "ok", label: "여유" };
+  if (pct <= 66) return { cls: "warn", label: "보통" };
+  return { cls: "bad", label: "혼잡" };
+}
+
+function renderCard(r, feasible, orderNum) {
   const div = document.createElement("div");
-  div.className = `result-card ${feasible ? "feasible" : "infeasible"}`;
+  div.className = `result-card ${feasible ? "feasible" : "infeasible"}${orderNum === 1 ? " top-pick" : ""}`;
   div.dataset.id = r.id;
   const group = r.category_group || r.category;
   const emoji = CATEGORY_EMOJI[group] || "🍴";
@@ -150,24 +157,37 @@ function renderCard(r, feasible) {
   const waitMin = r.wait_min || 0;
   const mealMin = Math.round(r.total_needed_min - r.round_trip_min - waitMin);
   const waitPart = waitMin > 0 ? ` + 대기 ${waitMin}분` : "";
-  const congestionBadge =
-    r.congestion_pct != null
-      ? `<span class="badge-congestion">혼잡도 ${Math.round(r.congestion_pct)}%</span>`
-      : "";
+  const tier = congestionTier(r.congestion_pct);
+  const tierBadge = tier ? `<span class="badge-tier ${tier.cls}">${tier.label}${r.congestion_pct != null ? ` · 혼잡도 ${Math.round(r.congestion_pct)}%` : ""}</span>` : "";
+  const orderBadge = orderNum ? `<span class="order-num">${String(orderNum).padStart(2, "0")}</span>` : "";
 
   const sameReturnPoint = r.return_distance_m === r.distance_m;
   const distanceLine = sameReturnPoint
     ? `도보 거리 ${r.distance_m}m · 왕복 ${r.round_trip_min}분`
     : `도보 ${r.distance_m}m(갈 때 ${r.one_way_min}분) + ${r.return_distance_m}m(올 때 ${r.return_min}분) = 이동 ${r.round_trip_min}분`;
 
+  const slackBox = feasible
+    ? `<div class="slack-box"><div class="slack-label">남는 시간</div><div><span class="slack-num">${r.slack_min}</span><span class="slack-unit">분</span></div></div>`
+    : `<div class="slack-box over"><div class="slack-label">시간 초과</div><div><span class="slack-num">${Math.abs(r.slack_min)}</span><span class="slack-unit">분</span></div></div>`;
+
   div.innerHTML = `
-    <div class="top-row">
-      <div><span class="name">${emoji} ${r.name}</span><span class="cat" title="${r.category}">${group}</span>${congestionBadge}</div>
-      <div class="top-row-right">
-        <button type="button" class="report-btn" title="신고">🚩</button>
-        <button type="button" class="fav-btn${r.is_favorite ? " active" : ""}" title="즐겨찾기">${r.is_favorite ? "⭐" : "☆"}</button>
-        <span class="badge">${feasible ? `여유 ${r.slack_min}분` : `${Math.abs(r.slack_min)}분 초과`}</span>
+    <div class="row-top">
+      <div>
+        <div class="title-line">${orderBadge}<span class="name">${emoji} ${r.name}</span><span class="cat" title="${r.category}">${group}</span></div>
+        ${tierBadge}
       </div>
+      <div class="row-top-right">
+        <div class="top-row-right">
+          <button type="button" class="report-btn" title="신고">🚩</button>
+          <button type="button" class="fav-btn${r.is_favorite ? " active" : ""}" title="즐겨찾기">${r.is_favorite ? "⭐" : "☆"}</button>
+        </div>
+        ${slackBox}
+      </div>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat"><div class="v">${r.round_trip_min}분</div><div class="l">왕복 이동</div></div>
+      <div class="mini-stat"><div class="v">${waitMin}분</div><div class="l">예상 대기</div></div>
+      <div class="mini-stat"><div class="v">${mealMin}분</div><div class="l">식사</div></div>
     </div>
     <div class="meta">${distanceLine} + 식사 ${mealMin}분${waitPart} = 총 ${r.total_needed_min}분</div>
     <div class="progress-track"><div class="progress-fill" style="width:${usedPct}%"></div></div>
@@ -232,8 +252,8 @@ form.addEventListener("submit", async (e) => {
       resultsEl.innerHTML = '<div class="empty-state">이 공강 시간 안에 다녀올 수 있는 곳이 없어요 😢<br />시간을 늘리거나 다른 음식을 선택해보세요.</div>';
     }
 
-    for (const r of data.feasible) resultsEl.appendChild(renderCard(r, true));
-    for (const r of data.infeasible.slice(0, 3)) resultsEl.appendChild(renderCard(r, false));
+    data.feasible.forEach((r, i) => resultsEl.appendChild(renderCard(r, true, i + 1)));
+    for (const r of data.infeasible.slice(0, 3)) resultsEl.appendChild(renderCard(r, false, null));
 
     latestFeasible = data.feasible;
     randomPickBtn.classList.toggle("hidden", latestFeasible.length === 0);

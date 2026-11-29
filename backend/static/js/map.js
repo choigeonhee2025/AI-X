@@ -144,9 +144,9 @@ async function openRouteMap(restaurant, userLat, userLng) {
       map: kakaoMap,
       path,
       strokeWeight: 5,
-      strokeColor: "#ff6b35",
-      strokeOpacity: 0.85,
-      strokeStyle: "solid",
+      strokeColor: "#1e3a5c",
+      strokeOpacity: 0.9,
+      strokeStyle: "shortdash",
     });
     path.forEach((p) => bounds.extend(p));
     kakaoMap.setBounds(bounds);

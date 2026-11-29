@@ -9,11 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#ff6b35" />
+  <meta name="theme-color" content="#1e3a5c" />
   <link rel="icon" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
 </head>
-<body>
+<body class="has-tab-bar">
   <main class="wrap">
     <div class="top-bar">
       <span id="whoami" class="hint"></span>
@@ -47,10 +47,13 @@
       </div>
     </div>
 
-    <footer class="foot">
-      <a href="/">← 추천 화면으로 돌아가기</a>
-    </footer>
   </main>
+
+  <nav class="tab-bar">
+    <a href="/"><span class="tab-icon">🍱</span>추천</a>
+    <a href="/mypage" class="active"><span class="tab-icon">📊</span>마이</a>
+    <a href="/collect"><span class="tab-icon">🚶</span>수집</a>
+  </nav>
 
   <script src="js/mypage.js"></script>
   <script src="js/pwa.js"></script>

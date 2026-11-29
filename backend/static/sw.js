@@ -3,7 +3,7 @@
 // 그대로 네트워크로 보냅니다. css/js/아이콘 같은 정적 파일은 "네트워크 먼저, 실패하면
 // 캐시" 방식으로 처리합니다 (캐시 먼저로 하면 배포해서 파일을 고쳐도 브라우저가 옛날
 // 버전을 계속 쓰는 문제가 생겨서 이렇게 바꿈).
-const CACHE_NAME = "lunchbreak-static-v2";
+const CACHE_NAME = "lunchbreak-static-v3";
 const STATIC_ASSETS = [
   "/css/style.css",
   "/js/main.js",
